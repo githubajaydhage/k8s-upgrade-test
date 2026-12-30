@@ -1,0 +1,42 @@
+# The same shop, up to date. One line still blocks every upgrade.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shop }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: shop } }
+  template:
+    metadata: { labels: { app: shop } }
+    spec: { containers: [{ name: shop, image: registry.k8s.io/pause:3.10 }] }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: shop }
+spec: { minAvailable: 2, selector: { matchLabels: { app: shop } } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: database }
+spec:
+  selector: { matchLabels: { app: database } }
+  template:
+    metadata: { labels: { app: database } }
+    spec: { containers: [{ name: database, image: registry.k8s.io/pause:3.10 }] }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: database }
+spec: { minAvailable: 1, selector: { matchLabels: { app: database } } }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: nightly-report }
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate: { spec: { template: { spec: { restartPolicy: Never, containers: [{ name: report, image: registry.k8s.io/pause:3.10 }] } } } }
+---
+# The warehouse lives outside the cluster, so somebody wrote its address down by hand
+apiVersion: v1
+kind: Endpoints
+metadata: { name: warehouse }
+subsets: [{ addresses: [{ ip: 192.0.2.10 }], ports: [{ port: 443 }] }]

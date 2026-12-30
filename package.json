@@ -1,0 +1,10 @@
+{
+  "name": "k8s-upgrade-test",
+  "version": "1.0.0",
+  "description": "Tries a Kubernetes upgrade on a copy and lists what breaks",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ajay Dhage (https://ajaydhage.pages.dev)",
+  "bin": { "k8s-upgrade-test": "upgrade.mjs" },
+  "scripts": { "test": "node --test" }
+}

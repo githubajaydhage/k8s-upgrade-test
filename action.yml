@@ -1,0 +1,22 @@
+name: Kubernetes upgrade test
+description: Tries an upgrade on a copy and fails when a manifest would break or block it
+author: Ajay Dhage
+inputs:
+  from:
+    description: The version you run, for example 1.35
+    required: true
+  to:
+    description: The version you want, for example 1.36
+    required: true
+  files:
+    description: Manifests or directories, separated by spaces
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "$GITHUB_ACTION_PATH/upgrade.mjs" --from "$FROM" --to "$TO" --out upgrade-report.json $FILES
+      env:
+        FROM: ${{ inputs.from }}
+        TO: ${{ inputs.to }}
+        FILES: ${{ inputs.files }}

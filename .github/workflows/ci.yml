@@ -1,0 +1,44 @@
+name: Try two upgrades
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '11 7 * * 5' # every Friday
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node --test
+      - name: An old shop, which must not pass
+        run: |
+          if node upgrade.mjs --from 1.24 --to 1.27 --out web/old.json example/old; then exit 1; fi
+          test "$(grep -c '"level": "stop"' web/old.json)" = 3
+      - name: The same shop today, where one budget blocks the upgrade
+        run: |
+          if node upgrade.mjs --from 1.35 --to 1.36 --out web/today.json example/today; then exit 1; fi
+          test "$(grep -c '"level": "drain"' web/today.json)" = 1
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
