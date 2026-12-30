@@ -64,7 +64,7 @@ function main(args) {
     log('Waiting for the pods'); pause(5); for (let i = 0; i < 30; i++) { const p = JSON.parse(k(old, ['get', 'pods', '-A', '-o', 'json']).out).items; if (p.every(x => x.status.phase === 'Succeeded' || x.status.conditions?.some(c => c.type === 'Ready' && c.status === 'True'))) break; pause(2); }
     pause(3); // the budgets are counted a moment later
     for (const x of drains(JSON.parse(k(old, ['get', 'pdb', '-A', '-o', 'json']).out).items)) found.push(x);
-    const report = { from: old.is, to: next.is, objects: objects.length, already, seconds: Math.round((Date.now() - start) / 1000), found, date: new Date().toISOString().slice(0, 10) };
+    const report = { from: old.is, to: next.is, objects: objects.length, tried: objects.map(o => o.label), already, seconds: Math.round((Date.now() - start) / 1000), found, date: new Date().toISOString().slice(0, 10) };
     if (out) writeFileSync(out, JSON.stringify(report, null, 1) + '\n');
     for (const [level, title] of Object.entries(LEVELS)) { const list = found.filter(f => f.level === level); if (list.length) { console.log(`\n${title}`); for (const f of list) console.log(`  ${f.what}${f.file ? ` (${f.file})` : ''}\n    ${f.why}`); } }
     const bad = found.filter(f => f.level !== 'soon').length;

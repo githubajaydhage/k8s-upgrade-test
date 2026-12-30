@@ -1,10 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kubernetes upgrade test</title><meta name="description" content="Tries a Kubernetes upgrade on a copy: starts both versions, applies your manifests to each, and lists what breaks, what blocks and what breaks later.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script></head>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="scene.css"><link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script></head>
 <body><header class="top"><span>Kubernetes upgrade test</span><nav><a href="https://github.com/githubajaydhage/k8s-upgrade-test">Code</a><a href="https://ajaydhage.pages.dev">Ajay Dhage</a></nav></header>
 <main><h1 id="title">Try the upgrade on a copy first</h1>
 <p id="lead">Lists of removed features tell you what could break. This tool tries it: it starts the version you run and the version you want, applies your manifests to both, and compares. Below are two real runs.</p>
+<section class="plate scene" id="scene"><h2>Watch the upgrade</h2><div class="row" id="runs" role="group" aria-label="Which shop"></div></section>
 <div id="reports"></div>
 <div class="text"><section><h2>What it finds</h2><ol><li><b>Breaks with the upgrade.</b> The new version refuses an object that the old one accepts.</li><li><b>Blocks the upgrade.</b> A rule forbids stopping any pod, so no machine can be emptied, and the upgrade hangs at night while somebody waits.</li><li><b>Breaks with a later version.</b> Kubernetes itself warns about it, usually where nobody reads it.</li></ol></section>
 <section><h2>Use it</h2><p>On your computer, with docker, kind and kubectl:</p><pre>npx github:githubajaydhage/k8s-upgrade-test \
