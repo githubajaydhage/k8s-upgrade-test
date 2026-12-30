@@ -12,6 +12,38 @@ Breaks with the upgrade
   ...
 ```
 
+## Architecture
+
+Two small clusters start next to each other, one with the version you run and one with the version you want. Every object goes to both, and the difference is the answer. On the page you can click through the same map, with the code behind every part: https://githubajaydhage.github.io/k8s-upgrade-test/#architecture
+
+```mermaid
+flowchart LR
+  files["Your manifests"]
+  old["The version you run"]
+  you["You or a pipeline"]
+  tool["The tool"]
+  report["Report"]
+  hub["Docker Hub"]
+  next["The version you want"]
+  you --> tool
+  files --> tool
+  tool --> old
+  tool --> next
+  old --> report
+  next --> report
+  hub --> tool
+```
+
+**Follow one object, step by step**
+
+1. You ask for a test from 1.24 to 1.27.
+2. The tool looks up the newest patch of both versions and starts one cluster of each.
+3. It reads a disruption budget that was written years ago.
+4. The old version takes it. So it is not broken today.
+5. The new version refuses it, because it does not know this kind any more. The check is strict: a single unknown field counts too.
+6. The error of Kubernetes becomes a sentence that says what to do.
+7. One more question goes to the old cluster: can every machine be emptied? A budget that allows no pod to stop would block the upgrade.
+
 ## What it finds
 
 1. **Breaks with the upgrade:** the new version refuses an object that the old one accepts, because an API or a field is gone.
